@@ -1,17 +1,22 @@
 @import url('fonts.css');
 
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
+
 body {
     background: var(--color-dark); /* Using deep dark green */
     color: var(--color-neutral); /* Using light neutral text */
     font-family: 'Hack';
     margin: 0;
     padding: 12px;
-    /* min-height: 100vh; */
+    height: 100vh;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     gap: 12px;
 }
+
 header {
     display: flex;
     align-items: center;
@@ -19,66 +24,84 @@ header {
     flex-wrap: wrap;
     gap: 12px;
 }
-h1 { font-size: 36px; margin: 0; font-weight: 600; }
-h1, h2 {font-family: jersey10; font-weight:400;}
+
+h1 {
+    font-size: 36px;
+    margin: 0;
+}
+
+h1, h2 {
+    font-family: 'jersey10';
+    font-weight: 400;
+}
+
 .stream-container {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    align-content: start;
     gap: 12px;
-    padding: 20px;
+    padding: 0 0 12px 0;
+    width: min(calc(100% - 40px), calc((100vh - 310px) * (16 / 9)));
+    margin-inline: auto;
     flex: 1;
     min-height: 0;
 }
+
 .stream-card {
     display: flex;
     flex-direction: column;
-    background:var(--color-dark);
+    background: var(--color-dark);
     border: 2px solid var(--color-primary);
     min-width: 0;
     overflow: hidden;
 }
+
 .stream-card.selected {
     border: 2px solid var(--color-primary);
+    grid-column: 1 / -1;
+    order: -1;
+    width: 100%;
 }
+
 .video-wrapper {
     position: relative;
     width: 100%;
-    flex: 1; /* Allows wrapper to take available vertical space */
+    flex: 1;
     background: #000;
-    aspect-ratio: 16 / 9; /* Ensures video content is always widescreen and maintains ratio relative to width */
+    aspect-ratio: 16 / 9;
     margin: 0;
     overflow: hidden;
 }
-}
-.stream-card.selected .video-wrapper {
-    /* No explicit size overrides to maintain uniform card size */
-}
+
 .video-wrapper video {
     position: absolute;
     inset: 0;
     width: 100%;
-    height: 100%; /* Explicitly ensure it fills the wrapper's height */
+    height: 100%;
     border: 0;
     display: block;
     aspect-ratio: 16 / 9;
-    z-index:4;
+    z-index: 4;
 }
+
 .info-bar {
     padding: 8px 12px;
-    background:var(--color-dark);
+    background: var(--color-dark);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    z-index:5;
+    z-index: 5;
     margin: 0;
 }
+
 .schedule-text {
     flex: 1;
     min-width: 0;
     font-size: 13px;
     line-height: 1.5;
 }
+
 .now-playing {
     color: var(--color-neutral);
     font-weight: 600;
@@ -86,6 +109,7 @@ h1, h2 {font-family: jersey10; font-weight:400;}
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
 .next-playing {
     color: var(--color-primary);
     font-size: 11px;
@@ -93,33 +117,48 @@ h1, h2 {font-family: jersey10; font-weight:400;}
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
 .focus-btn {
     padding: 8px 16px;
-    background:var(--color-dark);
-    color: var(--color-primary );
+    background: var(--color-dark);
+    color: var(--color-primary);
     border: 2px solid var(--color-primary);
     cursor: pointer;
     font-size: 16px;
-    font-family: jersey10;
+    font-family: 'jersey10';
     font-weight: bold;
     white-space: nowrap;
     transition: all 0.2s;
 }
+
 .stream-card.selected .focus-btn {
     background: var(--color-primary);
     border-color: var(--color-primary);
-    color:var(--color-dark);
+    color: var(--color-dark);
 }
 
 /* Media Queries */
-@media(max-width: 700px) {
+@media (max-width: 900px) {
+    body {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+    }
+
     .stream-container {
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-        padding: 15px;
+        width: calc(100% - 30px);
+    }
+}
+
+@media (max-width: 700px) {
+    .stream-container {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        padding: 15px 0;
         gap: 12px;
     }
 }
-@media(max-width: 420px) {
+
+@media (max-width: 420px) {
     .stream-container {
         grid-template-columns: 1fr;
     }
