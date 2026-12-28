@@ -30,8 +30,8 @@ This project requires zero build tools, frameworks, or backend dependencies.
 
 * Video streams, schedule data, fonts, and color palette are provided by the **Chaos Computer Club (CCC) / 40C3**.
 
-## License
+### License
 
 The source code of this project is licensed under the **MIT License** – see the [LICENSE](LICENSE) file for details.
 
-*Note: Embedded livestreams, schedule data, and visual design assets belong to the Chaos Computer Club (CCC / 40C3). The fonts used (Hack & Jersey 10) are subject to their respective open-source licenses (MIT / SIL Open Font License).*
+*Note: Embedded livestreams, schedule data, and visual design assets belong to the Chaos Computer Club (CCC / 40C3). The fonts used (Hack & Jersey 10) are subject to their respective open-source licenses – see [fonts/OFL.txt](fonts/OFL.txt) for details.*
