@@ -28,7 +28,9 @@ This project requires zero build tools, frameworks, or backend dependencies.
 
 ## Credits
 
-* Video streams, schedule data, fonts, and color palette are provided by the **Chaos Computer Club (CCC) / 40C3**.
+* Video streams and schedule data are hosted by the **Chaos Computer Club (CCC / c3voc)**.
+* Fonts and color palette are sourced from the official **40C3** website.
+
 
 ### License
 
