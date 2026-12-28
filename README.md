@@ -30,7 +30,7 @@ This project requires zero build tools, frameworks, or backend dependencies.
 
 * Video streams, schedule data, fonts, and color palette are provided by the **Chaos Computer Club (CCC) / 40C3**.
 
-## 📄 License
+## License
 
 The source code of this project is licensed under the **MIT License** – see the [LICENSE](LICENSE) file for details.
 
