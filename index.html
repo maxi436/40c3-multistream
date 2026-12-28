@@ -12,6 +12,7 @@
 <h1>40C3 Multistream</h1>
 
 <main class="stream-container" id="streams"></main>
+<div id="status"></div>
 
 <script>
 "use strict";
@@ -21,7 +22,6 @@ const BASE_VIDEO_URL = "https://live.ps.c3voc.de/hls/";
 
 const SCHEDULE_URL = "https://fahrplan.events.ccc.de/congress/2026/schedules/fahrplan.json";
 const ROOMS = ["access", "distribute", "fork", "inspect", "modify"];
-const ROOM_NAMES = ["Access", "Distribute", "Fork", "Inspect", "Modify"];
 
 let selectedStream = 0;
 let eventsByRoom = {};
@@ -46,7 +46,7 @@ function createStreams() {
         video.controls = false; // Added: Removed default controls to rely on custom focus-btn
         // Apply the index-based URL
         video.src = `${BASE_VIDEO_URL}s${index + 1}/native_sd.m3u8`;
-        video.title = "40C3 " + ROOM_NAMES[index];
+        video.title = "40C3 " + room;
 
         videoContainer.appendChild(video);
 
@@ -66,7 +66,7 @@ function createStreams() {
         const button = document.createElement("button");
         button.className = "focus-btn";
         button.type = "button";
-        button.textContent = index === selectedStream ? "Aktiv" : ROOM_NAMES[index];
+        button.textContent = room;
 
         button.addEventListener("click", () => {
             selectStream(index);
@@ -81,7 +81,7 @@ function createStreams() {
         // Note: This may only work if the user has interacted with the page at least once.
         const playPromise = video.play();
         if (playPromise !== undefined) {
-            playPromise.catch(e => console.log("Autoplay requires user interaction."));
+            playPromise.catch(e => console.warn("Autoplay blocked: User interaction is required to play the stream."));
         }
     });
 }
@@ -103,7 +103,7 @@ function selectStream(index) {
 
         video.muted = "true";
 
-        card.querySelector(".focus-btn").textContent = ROOM_NAMES[i];
+        card.querySelector(".focus-btn").textContent = ROOMS[i];
     });
 
     const video = document.querySelectorAll(".stream-card")[index].querySelector("video");
@@ -167,14 +167,11 @@ async function loadSchedule() {
         });
 
         eventsByRoom = result;
-        if(document.getElementById("status")) {
-            document.getElementById("status").textContent = "✓ Fahrplan geladen · " + new Date().toLocaleTimeString("de-DE");
-        }
         updateScheduleDisplay();
     } catch (error) {
         console.error("Fahrplanfehler:", error);
-        if(document.getElementById("status")) {
-            document.getElementById("status").textContent = "⚠ Fahrplan nicht verfügbar: " + error.message;
+        if(status) {
+            status.textContent = "Fahrplan nicht verfügbar: " + error.message;
         }
     }
 }
@@ -197,16 +194,19 @@ function updateScheduleDisplay() {
             finalNext = events.find(e => e.start > now);
         }
 
-        nowEl.textContent = current ? current.title : "Aktuell Pause / Kein Vortrag";
-        nextEl.textContent = finalNext ? finalNext.startStr + " " + finalNext.title : "Keine weiteren Vorträge geplant";
+        nowEl.textContent = current ? current.title : "Pause";
+        nextEl.textContent = finalNext ? finalNext.startStr + " " + finalNext.title : "-";
     });
 }
 
 createStreams();
 loadSchedule();
 
+// The redundant schedule fetch interval has been removed for network optimization.
+// Schedule display updates remain active.
 setInterval(updateScheduleDisplay, 60 * 1000);
-setInterval(loadSchedule, 15 * 60 * 1000);
+
+// Original: setInterval(loadSchedule, 15 * 60 * 1000); // Removed for optimization
 
 setInterval(() => {
     document.querySelectorAll(".stream-card").forEach((card, index) => {
