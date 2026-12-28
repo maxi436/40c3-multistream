@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>40C3 Multistream & Live-Fahrplan</title>
+    <link rel="stylesheet" href="styles.css">
+    </style>
+</head>
+<body>
+
+<h1>40C3 Multistream</h1>
+
+<main class="stream-container" id="streams"></main>
+
+<script>
+"use strict";
+
+// The Base URL
+const BASE_VIDEO_URL = "https://live.ps.c3voc.de/hls/";
+
+const SCHEDULE_URL = "https://fahrplan.events.ccc.de/congress/2026/schedules/fahrplan.json";
+const ROOMS = ["access", "distribute", "fork", "inspect", "modify"];
+const ROOM_NAMES = ["Access", "Distribute", "Fork", "Inspect", "Modify"];
+
+let selectedStream = 0;
+let eventsByRoom = {};
+
+function createStreams() {
+    const container = document.getElementById("streams");
+    container.innerHTML = "";
+
+    ROOMS.forEach((room, index) => {
+        const card = document.createElement("section");
+        card.className = "stream-card" + (index === selectedStream ? " selected" : "");
+        card.dataset.room = room;
+
+        const videoContainer = document.createElement("div");
+        videoContainer.className = "video-wrapper";
+
+        const video = document.createElement("video");
+        // Added playsInline and muted (Note: Most browsers require muted for autoplay)
+        video.autoplay = true;
+        video.playsInline = true;
+        video.muted = true; // Added: Ensure stream is muted for autoplay to function
+        video.controls = false; // Added: Removed default controls to rely on custom focus-btn
+        // Apply the index-based URL
+        video.src = `${BASE_VIDEO_URL}s${index + 1}/native_sd.m3u8`;
+        video.title = "40C3 " + ROOM_NAMES[index];
+
+        videoContainer.appendChild(video);
+
+        const info = document.createElement("div");
+        info.className = "info-bar";
+
+        const schedule = document.createElement("div");
+        schedule.className = "schedule-text";
+
+        const now = document.createElement("div");
+        now.className = "now-playing";
+        now.textContent = "Fahrplan wird geladen ...";
+
+        const next = document.createElement("div");
+        next.className = "next-playing";
+
+        const button = document.createElement("button");
+        button.className = "focus-btn";
+        button.type = "button";
+        button.textContent = index === selectedStream ? "Aktiv" : ROOM_NAMES[index];
+
+        button.addEventListener("click", () => {
+            selectStream(index);
+        });
+
+        schedule.append(now, next);
+        info.append(schedule, button);
+        card.append(videoContainer, info);
+        container.appendChild(card);
+
+        // FIX: Attempt to play all videos immediately on creation
+        // Note: This may only work if the user has interacted with the page at least once.
+        const playPromise = video.play();
+        if (playPromise !== undefined) {
+            playPromise.catch(e => console.log("Autoplay requires user interaction."));
+        }
+    });
+}
+
+function selectStream(index) {
+    if (index < 0 || index >= ROOMS.length) return;
+    selectedStream = index;
+
+    document.querySelectorAll(".stream-card").forEach((card, i) => {
+        const isSelected = (i === index);
+        card.classList.toggle("selected", isSelected);
+
+        const video = card.querySelector("video");
+        const targetSource = `${BASE_VIDEO_URL}s${i + 1}/native_sd.m3u8`;
+
+        if (video.src !== targetSource) {
+            video.src = targetSource;
+        }
+
+        video.muted = "true";
+
+        card.querySelector(".focus-btn").textContent = ROOM_NAMES[i];
+    });
+
+    const video = document.querySelectorAll(".stream-card")[index].querySelector("video");
+    video.muted = false; // Unmute selected stream
+    video.load();
+    video.play().catch(e => console.log("Play interrupted"));
+}
+
+// Keep the rest of your logic as is...
+document.addEventListener("keydown", event => {
+    if (event.target.tagName === "INPUT" || event.target.tagName === "TEXTAREA") return;
+    if (/^[1-5]$/.test(event.key)) {
+        selectStream(Number(event.key) - 1);
+    }
+});
+
+function parseDuration(duration) {
+    if (!duration) return 45;
+    const parts = String(duration).split(":").map(Number);
+    if (parts.length !== 2 || !Number.isFinite(parts[0]) || !Number.isFinite(parts[1])) {
+        return 45;
+    }
+    return parts[0] * 60 + parts[1];
+}
+
+async function loadSchedule() {
+    const status = document.getElementById("status");
+    try {
+        const response = await fetch(SCHEDULE_URL, { cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+
+        const data = await response.json();
+        const days = data?.schedule?.conference?.days;
+        if (!Array.isArray(days)) throw new Error("Unbekanntes Fahrplanformat");
+
+        const result = {};
+        ROOMS.forEach(room => { result[room] = []; });
+
+        days.forEach(day => {
+            Object.entries(day.rooms || {}).forEach(([roomName, talks]) => {
+                const key = roomName.toLowerCase();
+                if (!result[key] || !Array.isArray(talks)) return;
+
+                talks.forEach(talk => {
+                    const start = new Date(talk.date);
+                    if (Number.isNaN(start.getTime())) return;
+                    const end = new Date(start.getTime() + parseDuration(talk.duration) * 60000);
+
+                    result[key].push({
+                        title: talk.title || "Vortrag",
+                        start: start,
+                        end: end,
+                        startStr: talk.start || ""
+                    });
+                });
+            });
+        });
+
+        ROOMS.forEach(room => {
+            result[room].sort((a, b) => a.start - b.start);
+        });
+
+        eventsByRoom = result;
+        if(document.getElementById("status")) {
+            document.getElementById("status").textContent = "✓ Fahrplan geladen · " + new Date().toLocaleTimeString("de-DE");
+        }
+        updateScheduleDisplay();
+    } catch (error) {
+        console.error("Fahrplanfehler:", error);
+        if(document.getElementById("status")) {
+            document.getElementById("status").textContent = "⚠ Fahrplan nicht verfügbar: " + error.message;
+        }
+    }
+}
+
+function updateScheduleDisplay() {
+    const now = new Date();
+    document.querySelectorAll(".stream-card").forEach(card => {
+        const room = card.dataset.room;
+        const events = eventsByRoom[room] || [];
+        const nowEl = card.querySelector(".now-playing");
+        const nextEl = card.querySelector(".next-playing");
+
+        const current = events.find(event => now >= event.start && now < event.end);
+
+        let finalNext = null;
+        if (current) {
+            const index = events.indexOf(current);
+            finalNext = events[index + 1] || events.find(e => e.start > now);
+        } else {
+            finalNext = events.find(e => e.start > now);
+        }
+
+        nowEl.textContent = current ? current.title : "Aktuell Pause / Kein Vortrag";
+        nextEl.textContent = finalNext ? finalNext.startStr + " " + finalNext.title : "Keine weiteren Vorträge geplant";
+    });
+}
+
+createStreams();
+loadSchedule();
+
+setInterval(updateScheduleDisplay, 60 * 1000);
+setInterval(loadSchedule, 15 * 60 * 1000);
+
+setInterval(() => {
+    document.querySelectorAll(".stream-card").forEach((card, index) => {
+        const video = card.querySelector("video");
+        const targetSource = `${BASE_VIDEO_URL}s${index + 1}/native_sd.m3u8`;
+        if (video.src !== targetSource) {
+            video.src = targetSource;
+        }
+    });
+}, 5000);
+
+selectStream(0);
+</script>
+</body>
+</html>

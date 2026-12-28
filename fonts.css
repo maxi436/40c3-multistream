@@ -1,0 +1,59 @@
+@font-face {
+    font-family: 'jersey10';
+    src: url('fonts/jersey-10-latin-400-normal.ttf') format('truetype');
+    src: url('fonts/jersey-10-latin-400-normal.woff') format('woff');
+    src: url('fonts/jersey-10-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Hack';
+    font-weight: 400;
+    font-style: normal;
+    src: url('fonts/Hack-Regular.ttf') format('truetype');
+    src: url('fonts/Hack-Regular.woff') format('woff');
+    src: url('fonts/Hack-Regular.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Hack';
+    font-weight: 400;
+    font-style: italic;
+    src: url('fonts/Hack-Italic.ttf') format('truetype');
+    src: url('fonts/Hack-Italic.woff') format('woff');
+    src: url('fonts/Hack-Italic.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Hack';
+    font-weight: 700;
+    font-style: normal;
+    src: url('fonts/Hack-Bold.ttf') format('truetype');
+    src: url('fonts/Hack-Bold.woff') format('woff');
+    src: url('fonts/Hack-Bold.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Hack';
+    font-weight: 700;
+    font-style: italic;
+    src: url('fonts/Hack-BoldItalic.ttf') format('truetype');
+    src: url('fonts/Hack-Bolditalic.woff') format('woff');
+    src: url('fonts/Hack-Bolditalic.woff2') format('woff2');
+}
+
+:root {
+    --color-dark: #031202;
+    --color-neutral: #DFEED5;
+    --color-primary: #75B54B;
+    --color-additional-01: #13AEA3;
+    --color-additional-02: #999FCD;
+    --color-additional-03: #B78FBF;
+    --color-additional-04: #EB5D9D;
+    --color-additional-05: #EB6F83;
+    --color-additional-06: #F28931;
+    --color-additional-07: #FAB93E;
+    --color-additional-08: #7EAE83;
+    --color-additional-09: #3B5831;
+    --color-additional-10: #B69D93;
+    --color-additional-11: #584744;
+}
