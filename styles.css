@@ -36,7 +36,6 @@ h1, h2 {font-family:'jersey10'; font-weight:400;}
     border: 2px solid var(--color-primary);
     min-width: 0;
     overflow: hidden;
-    height: fit-content;
 }
 .stream-card.selected {
     grid-column: 1 / -1; /* Spans all columns for prominence */
