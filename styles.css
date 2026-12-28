@@ -73,6 +73,7 @@ h1, h2 {font-family:'jersey10'; font-weight:400;}
     align-items: center;
     justify-content: space-between;
     gap: 10px;
+    z-index:5;
 }
 .schedule-text {
     flex: 1;
