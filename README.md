@@ -16,7 +16,7 @@ This project requires zero build tools, frameworks, or backend dependencies.
 
 1. Clone or download the repository:
    ```bash
-   git clone https://github.com
+   git clone https://github.com/maxi436/40c3-multistream
    ```
 2. Simply double-click `index.html` to open it in your browser (e.g., Safari, Firefox, or Chrome).
 
